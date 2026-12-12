@@ -1,86 +1,89 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
+#include <stdlib.h>
+#include <math.h>    
 #include <locale.h>
-#include <stdlib.h> 
-#include <time.h>  
+#include <windows.h> 
 
-int read_data(double X[], int max_size);
-double convert_X_to_Q(double X);
-int check_control(double Q_current, double Q_previous);
-void print_state(int status_code, double Q_value);
+int read_next_value(FILE* fin, double* x);
+double convert_x_to_q(double x);
+int check_control(double q_current, double q_previous, double q0, double smax);
+void print_state(int status_code, double q_value);
 
 int main() {
-
-    double X[50];
-    int N = 50;
-    int status_code = 0;
-    double Q_current = 0.0;
-    double Q_previous = 0.0;
-    int i;
-
-    setlocale(LC_ALL, "RUS");
-    printf("–ü—Ä–æ–≥—Ä–∞–º–º–∞ –º–æ–¥–µ–ª–∏—Ä—É–µ—Ç —Ü–∏—Ñ—Ä–æ–≤–æ–π –¥–≤–æ–π–Ω–∏–∫ –≥–µ–Ω–µ—Ä–∞—Ç–æ—Ä–∞:\n");
-    printf("–ø–æ –∑–Ω–∞—á–µ–Ω–∏—é –Ω–∞–ø—Ä—è–∂–µ–Ω–∏—è X –≤—ã—á–∏—Å–ª—è–µ—Ç –ø–∞—Ä–∞–º–µ—Ç—Ä Q\n");
-    printf("–∏ –≤—ã–ø–æ–ª–Ω—è–µ—Ç –æ–ø–µ—Ä–∞—Ç–∏–≤–Ω—ã–π –∫–æ–Ω—Ç—Ä–æ–ª—å –ø–æ—Ç–æ–∫–∞ –¥–∞–Ω–Ω—ã—Ö.\n\n");
-
-    int count = read_data(X, N);
-    if (count == 0) {
-        printf("–û—à–∏–±–∫–∞: –¥–∞–Ω–Ω—ã–µ –Ω–µ –±—ã–ª–∏ –ø–æ–ª—É—á–µ–Ω—ã.\n");
-        return 1;
-    }
-
-    printf("--- –†–µ–∑—É–ª—å—Ç–∞—Ç—ã –∫–æ–Ω—Ç—Ä–æ–ª—è –ø–æ—Ç–æ–∫–∞ –¥–∞–Ω–Ω—ã—Ö ---\n");
-    for (i = 0; i < count; i++) {
-        Q_current = convert_X_to_Q(X[i]);
-        status_code = check_control(Q_current, Q_previous);
-
-        print_state(status_code, Q_current);
-
-        Q_previous = Q_current;
-    }
-
-    return 0;
-}
-
-int read_data(double X[], int max_size) {
-    int i;
-    srand(time(NULL));
-
-    for (i = 0; i < max_size; i++) {
  
-        X[i] = 100.0 + (rand() % 201);
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, "RUS");
+
+    FILE* fin = NULL;
+    double x = 0.0;
+    double q_current = 0.0;
+    double q_previous = 0.0;
+    int status_code = 0;
+    double Q0 = 240.0;
+    double S_max = 250.0;
+
+    printf("œÓ„‡ÏÏ‡ ÏÓ‰ÂÎËÛÂÚ ˆËÙÓ‚ÓÈ ‰‚ÓÈÌËÍ „ÂÌÂ‡ÚÓ‡:\n");
+    printf("Ò˜ËÚ˚‚‡ÂÚ ÁÌ‡˜ÂÌËˇ X ËÁ Ù‡ÈÎ‡, ‚˚˜ËÒÎˇÂÚ Ô‡‡ÏÂÚ Q,\n");
+    printf("Ë ‚˚ÔÓÎÌˇÂÚ ÓÔÂ‡ÚË‚Ì˚È ÍÓÌÚÓÎ¸ ÔÓ ÚËÔÛ C.\n\n");
+
+    fin = fopen("input.txt", "r");
+    if (fin == NULL) {
+        printf("Œ¯Ë·Í‡: ÌÂ Û‰‡ÎÓÒ¸ ÓÚÍ˚Ú¸ Ù‡ÈÎ input.txt\n");
+        return 1;
     }
-    return max_size;
+
+    printf("--- –ÂÁÛÎ¸Ú‡Ú˚ ÍÓÌÚÓÎˇ ÔÓÚÓÍ‡ ‰‡ÌÌ˚ı ---\n");
+
+    while (read_next_value(fin, &x) == 1) {
+
+        q_current = convert_x_to_q(x);
+        status_code = check_control(q_current, q_previous, Q0, S_max);
+        print_state(status_code, q_current);
+        q_previous = q_current;
+    }
+
+    fclose(fin);
+    printf("\nŒ·‡·ÓÚÍ‡ ÔÓÚÓÍ‡ Á‡‚Â¯ÂÌ‡.\n");
+
+    return 0;
 }
 
-double convert_X_to_Q(double X) {
-    double Q = 0.0;
-
-    if (X < 180.0) {
-        Q = 1.2 * X;
-    }
-    else if (X >= 180.0 && X <= 230.0) {
-        Q = 0.9 * X + 54.0;
-    }
-    else if (X > 230.0) {
-        Q = 0.6 * X + 123.0;
-    }
-
-    return Q;
-}
-
-int check_control(double Q_current, double Q_previous) {
-    (void)Q_previous; 
-    if (Q_current > 250.0) {
+int read_next_value(FILE* fin, double* x) {
+    if (fscanf(fin, "%lf", x) == 1) {
         return 1;
     }
     return 0;
 }
 
-void print_state(int status_code, double Q_value) {
+double convert_x_to_q(double x) {
+    double q = 0.0;
+    if (x < 180.0) {
+        q = 1.2 * x;
+    }
+    else if (x >= 180.0 && x <= 230.0) {
+        q = 0.9 * x + 54.0;
+    }
+    else if (x > 230.0) {
+        q = 0.6 * x + 123.0;
+    }
+    return q;
+}
+
+int check_control(double q_current, double q_previous, double q0, double smax) {
+    (void)q_previous; 
+
+    if (fabs(q_current - q0) > smax) {
+        return 1; 
+    }
+    return 0; 
+}
+
+void print_state(int status_code, double q_value) {
     if (status_code == 1) {
-        printf("Q = %.2f -> [!] –û–¢–ö–õ–û–ù–ï–ù–ò–ï (–ø—Ä–µ–≤—ã—à–µ–Ω–∏–µ Smax)\n", Q_value);
+        printf("Q = %.2f -> [!] Œ“ ÀŒÕ≈Õ»≈ (|Q - Q0| > Smax)\n", q_value);
     }
     else {
-        printf("Q = %.2f -> –ù–æ—Ä–º–∞\n", Q_value);
+        printf("Q = %.2f -> ÕÓÏ‡\n", q_value);
     }
 }
