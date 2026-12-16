@@ -42,11 +42,6 @@ void print_state(ProcessState state, double q) {
     }
 }
 
-/*
- * Временная заглушка для статистики.
- * Реализацию добавим на следующем этапе.
- */
-
 int calculate_statistics(const char *filename, Statistics *stats) {
     FILE *fin;
     double x;
