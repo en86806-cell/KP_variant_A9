@@ -1,76 +1,35 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <locale.h>
 #include "process.h"
 
-#define MAX_FILENAME 256
-
-/**
- * @brief Точка входа программы.
- * @return код завершения
- */
 int main(void) {
-    char filename[MAX_FILENAME] = "input.txt";
-    int choice;
-    double q0 = 240.0;
-    double smax = 250.0;
+    
+    double x1 = 100.0;
+    double x2 = 200.0;
+    double x3 = 250.0;
+    double q1;
+    double q2;
+    double q3;
 
     setlocale(LC_ALL, "");
 
-    while (1) {
-        show_menu();
-        printf("Выберите действие: ");
+    printf("Программа моделирует цифровой двойник генератора:\n");
+    printf("вычисляет параметр Q по значению напряжения X\n");
+    printf("и выполняет оперативный контроль (заготовка).\n\n");
 
-        if (scanf("%d", &choice) != 1) {
-            printf("Ошибка ввода.\n");
-            while (getchar() != '\n');
-            continue;
-        }
+    
+    (void)read_data();
+    print_state(check_control());
+    (void)calculate_statistics();
 
-        switch (choice) {
-        case 1:
-            run_control(filename, q0, smax);
-            break;
-        case 2: {
-            Statistics stats;
-            if (calculate_statistics(filename, &stats))
-                show_statistics(&stats);
-            else
-                printf("Ошибка расчёта статистики.\n");
-            break;
-        }
-        case 3:
-            run_full_analysis(filename, q0, smax);
-            break;
-        case 4:
-            printf("Введите новое значение Q0: ");
-            if (scanf("%lf", &q0) != 1) {
-                printf("Некорректное значение.\n");
-                while (getchar() != '\n');
-                break;
-            }
-            printf("Введите новое значение Smax: ");
-            if (scanf("%lf", &smax) != 1 || smax < 0.0) {
-                printf("Некорректное значение Smax.\n");
-                while (getchar() != '\n');
-                break;
-            }
-            printf("Параметры успешно изменены.\n");
-            break;
-        case 5:
-            printf("Введите имя файла (или '-' для stdin): ");
-            if (scanf("%255s", filename) != 1) {
-                printf("Ошибка чтения имени файла.\n");
-                while (getchar() != '\n');
-                break;
-            }
-            printf("Выбран файл: %s\n", filename);
-            break;
-        case 6:
-            printf("Завершение программы.\n");
-            return 0;
-        default:
-            printf("Нет такого пункта меню.\n");
-        }
-    }
+    q1 = convert_x_to_q(x1);
+    q2 = convert_x_to_q(x2);
+    q3 = convert_x_to_q(x3);
+
+    printf("\n--- Контрольные примеры КТ2 ---\n");
+    printf("X = %.0f -> Q = %.2f (ожидается 120.00)\n", x1, q1);
+    printf("X = %.0f -> Q = %.2f (ожидается 234.00)\n", x2, q2);
+    printf("X = %.0f -> Q = %.2f (ожидается 273.00)\n", x3, q3);
+
+    return 0;
 }
