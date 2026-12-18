@@ -1,8 +1,6 @@
 #ifndef PROCESS_H
 #define PROCESS_H
 
-#include <stdio.h>
-
 /**
  * @brief Состояние технологического процесса.
  */
@@ -12,7 +10,7 @@ typedef enum {
 } ProcessState;
 
 /**
- * @brief Статистические характеристики выборки.
+ * @brief Статистические характеристики выборки (заготовка для КТ4).
  */
 typedef struct {
     int count;
@@ -25,69 +23,35 @@ typedef struct {
 } Statistics;
 
 /**
- * @brief Преобразует X в Q по кусочно-заданной формуле варианта 9.
+ * @brief Заглушка чтения данных (реализация — на КТ3).
+ * @return 0 — данные пока не читаются.
+ */
+int read_data(void);
+
+/**
+ * @brief Преобразует напряжение X в параметр Q
+ * по кусочно-заданной формуле варианта 9.
  * @param x значение напряжения, В
  * @return вычисленное значение Q
  */
 double convert_x_to_q(double x);
 
 /**
- * @brief Проверка отклонения по типу C: |Q - Q0| > Smax.
- * @param q текущее Q
- * @param q0 базовое значение
- * @param smax предельное отклонение
- * @return STATE_NORMAL или STATE_DEVIATION
+ * @brief Заглушка оперативного контроля (реализация — на КТ3).
+ * @return STATE_NORMAL.
  */
-ProcessState check_control(double q, double q0, double smax);
+ProcessState check_control(void);
 
 /**
  * @brief Вывод состояния процесса.
- * @param state состояние
- * @param q значение Q
+ * @param state состояние процесса
  */
-void print_state(ProcessState state, double q);
+void print_state(ProcessState state);
 
 /**
- * @brief Чтение одного числа из потока с проверкой формата.
- * @param fin входной поток
- * @param value указатель для результата
- * @return 1 — успех, 0 — конец файла, -1 — ошибка формата
+ * @brief Заглушка статистического анализа (реализация — на КТ4).
+ * @return 0 — статистика пока не считается.
  */
-int read_number(FILE *fin, double *value);
-
-/**
- * @brief Расчёт статистики по файлу.
- * @param filename имя файла (или "-" для stdin)
- * @param stats структура статистики
- * @return 1 при успехе, 0 при ошибке
- */
-int calculate_statistics(const char *filename, Statistics *stats);
-
-/**
- * @brief Вывод статистики.
- * @param stats структура статистики
- */
-void show_statistics(const Statistics *stats);
-
-/**
- * @brief Оперативный контроль потока.
- * @param filename имя файла (или "-" для stdin)
- * @param q0 базовое значение
- * @param smax предельное отклонение
- */
-void run_control(const char *filename, double q0, double smax);
-
-/**
- * @brief Полный анализ: контроль + статистика.
- * @param filename имя файла (или "-" для stdin)
- * @param q0 базовое значение
- * @param smax предельное отклонение
- */
-void run_full_analysis(const char *filename, double q0, double smax);
-
-/**
- * @brief Вывод меню.
- */
-void show_menu(void);
+int calculate_statistics(void);
 
 #endif
