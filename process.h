@@ -23,7 +23,7 @@ typedef struct {
 } Statistics;
 
 /**
- * @brief Заглушка чтения данных (реализация — на КТ3).
+ * @brief Заглушка чтения потока данных (реализация — на КТ3).
  * @return 0 — данные пока не читаются.
  */
 int read_data(void);
@@ -37,21 +37,37 @@ int read_data(void);
 double convert_x_to_q(double x);
 
 /**
- * @brief Заглушка оперативного контроля (реализация — на КТ3).
- * @return STATE_NORMAL.
+ * @brief Проверяет отклонение Q от базового значения Q0 по типу C.
+ * @param q текущее значение Q
+ * @param q0 базовое значение
+ * @param smax предельное допустимое отклонение
+ * @return STATE_NORMAL или STATE_DEVIATION
  */
-ProcessState check_control(void);
+ProcessState check_control(double q, double q0, double smax);
 
 /**
- * @brief Вывод состояния процесса.
+ * @brief Возвращает строковое представление состояния.
  * @param state состояние процесса
+ * @return строка с названием состояния
  */
-void print_state(ProcessState state);
+const char *state_to_string(ProcessState state);
+
+/**
+ * @brief Выводит состояние процесса и значение Q.
+ * @param state состояние процесса
+ * @param q значение Q
+ */
+void print_state(ProcessState state, double q);
 
 /**
  * @brief Заглушка статистического анализа (реализация — на КТ4).
- * @return 0 — статистика пока не считается.
+ * @return 0 — статистика пока не рассчитывается.
  */
 int calculate_statistics(void);
+
+/**
+ * @brief Выполняет самопроверку формулы Q(x) и контроля (КТ2).
+ */
+void run_self_test(void);
 
 #endif
