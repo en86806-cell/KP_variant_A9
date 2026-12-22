@@ -10,7 +10,7 @@ typedef enum {
 } ProcessState;
 
 /**
- * @brief Статистические характеристики выборки (заготовка для КТ4).
+ * @brief Статистические характеристики выборки.
  */
 typedef struct {
     int count;
@@ -23,7 +23,7 @@ typedef struct {
 } Statistics;
 
 /**
- * @brief Заглушка чтения потока данных (реализация — на КТ3).
+ * @brief Заглушка чтения потока данных.
  * @return 0 — данные пока не читаются.
  */
 int read_data(void);
@@ -60,13 +60,13 @@ const char *state_to_string(ProcessState state);
 void print_state(ProcessState state, double q);
 
 /**
- * @brief Заглушка статистического анализа (реализация — на КТ4).
+ * @brief Заглушка статистического анализа.
  * @return 0 — статистика пока не рассчитывается.
  */
 int calculate_statistics(void);
 
 /**
- * @brief Выполняет самопроверку формулы Q(x) и контроля (КТ2).
+ * @brief Выполняет самопроверку формулы Q(x) и контроля.
  */
 void run_self_test(void);
 
